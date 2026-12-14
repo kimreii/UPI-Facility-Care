@@ -20,12 +20,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxcb1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install dependensi Python (CPU PyTorch + Ultralytics + FastAPI + PostgreSQL)
+# Install dependensi Python ultra-ringan (ONNX Runtime + OpenCV Headless + FastAPI + PostgreSQL)
 COPY requirements-cloud.txt .
 RUN pip install --upgrade pip \
-    && pip install -r requirements-cloud.txt \
-    && pip uninstall -y opencv-python || true \
-    && pip install --force-reinstall --no-deps opencv-python-headless
+    && pip install -r requirements-cloud.txt
 
 # Salin source code backend, model YOLOv8, static files, dan production web bundle (mobile-app/dist)
 COPY src ./src

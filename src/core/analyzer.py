@@ -2,7 +2,11 @@ import os
 import cv2
 import numpy as np
 from typing import Dict, Any, List
-from ultralytics import YOLO
+
+try:
+    from src.core.onnx_yolo import OnnxYOLO
+except ImportError:
+    OnnxYOLO = None
 
 class FacilityAnalyzer:
     """
@@ -84,21 +88,36 @@ class FacilityAnalyzer:
         self.waste_model = None
         self._load_models()
 
-    def _load_models(self):
-        """Memuat model AI (Primary YOLO + Waste Model)"""
-        if not os.path.exists(self.model_path):
-            print(f"[AI Analyzer] Loading base YOLOv8 model: {self.model_path}")
-        self.model = YOLO(self.model_path)
-        print("[AI Analyzer] Primary YOLO model loaded successfully.")
+    def _load_single_model(self, pt_path: str, fallback_names: Dict[int, str] = None):
+        """Muat model ONNX ultra-ringan terlebih dahulu jika tersedia (hemat RAM untuk Cloud Free Tier), fallback ke .pt."""
+        onnx_path = os.path.splitext(pt_path)[0] + ".onnx"
+        if OnnxYOLO is not None and os.path.exists(onnx_path):
+            model = OnnxYOLO(onnx_path, fallback_names=fallback_names)
+            print(f"[AI Analyzer] Loaded ONNX model: {onnx_path}")
+            return model
+        if os.path.exists(pt_path):
+            from ultralytics import YOLO
+            model = YOLO(pt_path)
+            print(f"[AI Analyzer] Loaded PyTorch YOLO model: {pt_path}")
+            return model
+        return None
 
-        for waste_path in ("models/waste_yolov8.pt", "models/litter_yolov8.pt"):
-            if os.path.exists(waste_path):
-                try:
-                    self.waste_model = YOLO(waste_path)
-                    print(f"[AI Analyzer] Waste/Litter YOLOv8 model loaded successfully: {waste_path}")
+    def _load_models(self):
+        """Memuat model AI (Primary YOLO + Waste/Litter Model)"""
+        self.model = self._load_single_model(self.model_path)
+        if self.model is None:
+            from ultralytics import YOLO
+            self.model = YOLO(self.model_path)
+            print(f"[AI Analyzer] Loaded base YOLO model: {self.model_path}")
+
+        for waste_path in ("models/litter_yolov8.pt", "models/waste_yolov8.pt"):
+            try:
+                loaded = self._load_single_model(waste_path, fallback_names={0: "litter"})
+                if loaded is not None:
+                    self.waste_model = loaded
                     break
-                except Exception as e:
-                    print(f"[AI Analyzer] Warning loading {waste_path}: {e}")
+            except Exception as e:
+                print(f"[AI Analyzer] Warning loading {waste_path}: {e}")
 
     def _resolve_furniture_vs_waste(
         self, facility_items: List[Dict[str, Any]], waste_items: List[Dict[str, Any]]

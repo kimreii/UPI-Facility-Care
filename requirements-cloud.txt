@@ -1,8 +1,6 @@
-# Cloud-optimized dependencies (CPU-only PyTorch + OpenCV Headless + PostgreSQL)
---extra-index-url https://download.pytorch.org/whl/cpu
-torch
-torchvision
-ultralytics>=8.0.0
+# Ultra-lightweight Cloud dependencies (ONNX Runtime + OpenCV Headless + PostgreSQL)
+# Total RAM ~180 MB -> Lancar di Render Free Tier (512 MB RAM) tanpa PyTorch!
+onnxruntime>=1.18.0
 opencv-python-headless>=4.8.0
 pillow>=10.0.0
 numpy>=1.24.0
@@ -13,7 +11,7 @@ uvicorn[standard]>=0.28.0
 python-multipart>=0.0.9
 pydantic>=2.0.0
 
-# Database (PostgreSQL untuk Railway Cloud)
+# Database (PostgreSQL untuk Neon / Railway / Render)
 psycopg2-binary>=2.9.9
 sqlalchemy>=2.0.0
 

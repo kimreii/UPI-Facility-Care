@@ -1,3 +1,13 @@
+---
+title: UPI Facility Care
+emoji: 🏫
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🏢 Campus Facility AI Vision & Inspection System
 
 Sistem Computer Vision berbasis AI (YOLOv8) dan Microsoft SQL Server untuk inspeksi fasilitas kampus: deteksi kerusakan fisik, penilaian seberapa kotor tempat (*dirtiness score*), persentase kelayakan/kebersihan (*cleanliness score*), serta penentuan status selesai atau belum selesai.
